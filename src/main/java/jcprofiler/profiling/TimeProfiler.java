@@ -125,6 +125,9 @@ public class TimeProfiler extends AbstractProfiler {
             // cannot stop at one; they are repeated for every trap because the trigger APDU
             // may consume the state they build
             if (!setupAPDUs.isEmpty()) {
+                // a setup that works only once (personalization) needs a fresh applet each time
+                if (args.reinstallBeforeSetup)
+                    cardTarget.reinstall();
                 setTrap(PERF_START);
                 sendSetupAPDUs();
             }

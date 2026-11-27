@@ -140,8 +140,8 @@ public class Installer {
     public static CardTarget connect(final Args args, final CtClass<?> entryPoint) {
         if (args.mode == Mode.spa_time)
             return connectToLeiaBoard(/* select */ true);
-        return new CardManagerTarget(args.useSimulator ? configureSimulator(args, entryPoint)
-                : connectToCard(/* select */ true));
+        return args.useSimulator ? configureSimulator(args, entryPoint)
+                : new CardManagerTarget(connectToCard(/* select */ true));
     }
 
     /**
@@ -149,12 +149,12 @@ public class Installer {
      *
      * @param  args       object with commandline arguments
      * @param  entryPoint applet entry point class
-     * @return            {@link CardManager} connection instance
+     * @return            {@link CardManagerTarget} connection instance, able to reinstall the applet
      *
      * @throws RuntimeException if the simulator could not be executed or the applet
      *                          could not be  selected successfully
      */
-    private static CardManager configureSimulator(final Args args, final CtClass<?> entryPoint) {
+    private static CardManagerTarget configureSimulator(final Args args, final CtClass<?> entryPoint) {
         log.info("Configuring jCardSim simulator.");
 
         // assure jCardSim compatibility with newer bouncycastle
@@ -206,25 +206,42 @@ public class Installer {
                     .setbReuploadApplet(true)
                     .setInstallData(installData);
 
-            // Simulator may print unrelated messages to stdout during initialization (happens with JCMathLib)
-            final PrintStream stdout = System.out;
-            System.setOut(new PrintStream(NullOutputStream.INSTANCE));
-
             log.debug("Connecting to jCardSim simulator.");
-            boolean ret = cardManager.connect(runCfg);
-
-            System.setOut(stdout);
-            if (!ret)
-                throw new RuntimeException("Setting-up the simulator failed");
-
-            final ResponseAPDU response = cardManager.getSelectResponse();
-            if (response.getSW() != JCProfilerUtil.SW_NO_ERROR)
-                throw new CardException("Applet could not se selected. SW: " + Integer.toHexString(response.getSW()));
-
-            return cardManager;
+            connectSimulator(cardManager, runCfg);
+            // connecting again installs and selects a fresh applet instance (--reinstall-before-setup)
+            return new CardManagerTarget(cardManager, cm -> connectSimulator(cm, runCfg));
         } catch (ClassNotFoundException | CardException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    /**
+     * Connects the card manager to a new jCardSim simulator with the applet installed and selected.
+     *
+     * @param  cardManager card manager
+     * @param  runCfg      simulator configuration
+     *
+     * @throws CardException    if the applet could not be selected
+     * @throws RuntimeException if the simulator could not be set up
+     */
+    private static void connectSimulator(final CardManager cardManager, final RunConfig runCfg) throws CardException {
+        // Simulator may print unrelated messages to stdout during initialization (happens with JCMathLib)
+        final PrintStream stdout = System.out;
+        System.setOut(new PrintStream(NullOutputStream.INSTANCE));
+        final boolean ret;
+        try {
+            ret = cardManager.connect(runCfg);
+        } catch (Exception e) {
+            throw new CardException(e);
+        } finally {
+            System.setOut(stdout);
+        }
+        if (!ret)
+            throw new RuntimeException("Setting-up the simulator failed");
+
+        final ResponseAPDU response = cardManager.getSelectResponse();
+        if (response.getSW() != JCProfilerUtil.SW_NO_ERROR)
+            throw new CardException("Applet could not se selected. SW: " + Integer.toHexString(response.getSW()));
     }
 
     /**

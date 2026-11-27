@@ -126,6 +126,11 @@ public class Main {
             throw new UnsupportedOperationException(
                     "Options --setup-file and --accept-error-sw are supported in time mode only!");
 
+        // validate --reinstall-before-setup
+        if (args.reinstallBeforeSetup && (args.setupFile == null || !args.useSimulator))
+            throw new UnsupportedOperationException(
+                    "Option --reinstall-before-setup needs --setup-file and --simulator!");
+
         // validate --data-regex and --data-file
         if ((args.dataRegex == null) == (args.dataFile == null)) {
             if (args.dataRegex != null)

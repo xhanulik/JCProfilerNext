@@ -143,6 +143,12 @@ public class Args {
                converter = FilePathConverter.class)
     public Path setupFile;
 
+    @Parameter(names = {"--reinstall-before-setup"},
+               description = "Reinstall the applet in the simulator before every replay of the --setup-file " +
+                             "APDUs, so each measured APDU runs on a freshly installed applet (for setups that " +
+                             "work only once, e.g. a personalization phase; time profiling in the simulator only)")
+    public boolean reinstallBeforeSetup = false;
+
     @Parameter(names = {"--accept-error-sw"},
                description = "Treat a status word other than 9000 or the trap ID as the end of the operation " +
                              "(later traps unreached) instead of failing (time profiling only)")

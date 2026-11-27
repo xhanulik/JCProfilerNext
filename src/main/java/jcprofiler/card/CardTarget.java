@@ -24,6 +24,16 @@ public interface CardTarget {
     ResponseAPDU transmit(CommandAPDU apdu) throws CardException;
 
     /**
+     * Installs and selects the applet afresh (simulator only), discarding its state.
+     *
+     * @throws CardException                 if the reinstallation failed
+     * @throws UnsupportedOperationException if the target cannot reinstall the applet
+     */
+    default void reinstall() throws CardException {
+        throw new UnsupportedOperationException("This card target cannot reinstall the applet");
+    }
+
+    /**
      * Disconnects from the card or board.
      */
     void disconnect();
