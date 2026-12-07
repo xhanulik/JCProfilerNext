@@ -356,6 +356,9 @@ public abstract class AbstractProfiler {
             throw new ArrayIndexOutOfBoundsException("Unexpected index: " + round);
 
         final byte[] arr = Util.hexStringToByteArray(inputs.get(round - 1));
+        // --le: a case 4 command (data and Le); a card rejects response data to a case 3 one
+        if (args.le >= 0)
+            return new CommandAPDU(args.cla, args.ins, args.p1, args.p2, arr, args.le == 0 ? 256 : args.le);
         return new CommandAPDU(args.cla, args.ins, args.p1, args.p2, arr);
     }
 

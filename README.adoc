@@ -145,6 +145,10 @@ round ended with is stored in `measurements.csv` as the comment
 $ ./gradlew run --args="--work-dir example --jckit jc222_kit --executable example --ins 0xEE --data-file inputs.txt --repeat-count 100 --setup-file setup.txt --accept-error-sw"
 ----
 
+`--le N` gives the profiled command APDU an Le (`0` = `00`, up to 256 bytes): a case 4
+command. Without it the command has no Le (case 3), and a physical card then rejects any
+response data the applet sends (`APDUException`, status word `6F00`), while jCardSim allows it.
+
 Both options are supported in time mode only. The applet is not reinstalled
 between rounds, so state the measured command changes persists into the next
 round (e.g. a PIN retry counter).

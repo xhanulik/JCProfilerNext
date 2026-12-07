@@ -127,6 +127,12 @@ public class Args {
                converter = ByteConverter.class)
     public byte p2 = 0;
 
+    @Parameter(names = {"--le"},
+               description = "Le of the profiled command APDU (0-255; 0 = 256 bytes, encoded 00). Without it the " +
+                             "command has no Le (case 3), and a physical card then rejects response data " +
+                             "(APDUException, SW 6F00) where jCardSim allows it")
+    public int le = -1;
+
     @Parameter(names = {"--data-regex"},
                description = "Regex specifying input data format in hex",
                validateWith = RegexValidator.class)

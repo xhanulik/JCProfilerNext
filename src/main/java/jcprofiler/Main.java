@@ -121,6 +121,10 @@ public class Main {
             }
         }
 
+        // validate --le
+        if (args.le < -1 || args.le > 255)
+            throw new UnsupportedOperationException("Option --le must be between 0 and 255!");
+
         // validate --setup-file and --accept-error-sw
         if ((args.setupFile != null || args.acceptErrorSW) && args.mode != Mode.time)
             throw new UnsupportedOperationException(
