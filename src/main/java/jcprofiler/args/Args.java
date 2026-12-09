@@ -160,6 +160,12 @@ public class Args {
                              "(later traps unreached) instead of failing (time profiling only)")
     public boolean acceptErrorSW = false;
 
+    @Parameter(names = {"--p1p2-in-data"},
+               description = "The first two bytes of every input are the command's P1 and P2 (overriding " +
+                             "--p1 and --p2), the rest its data, so one run can profile inputs with " +
+                             "different P1/P2 (time profiling only)")
+    public boolean p1p2InData = false;
+
     @Parameter(names = {"--blocks"},
                description = "Measure the --data-file lines in randomized complete blocks: every block sends " +
                              "each line exactly once, in a fresh random order, so every line gets the same " +

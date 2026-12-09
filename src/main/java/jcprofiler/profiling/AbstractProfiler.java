@@ -372,11 +372,21 @@ public abstract class AbstractProfiler {
         if (round < 1 || inputs.size() < round)
             throw new ArrayIndexOutOfBoundsException("Unexpected index: " + round);
 
-        final byte[] arr = Util.hexStringToByteArray(inputs.get(round - 1));
+        byte[] arr = Util.hexStringToByteArray(inputs.get(round - 1));
+        byte p1 = args.p1, p2 = args.p2;
+        // --p1p2-in-data: the input is P1 P2 data
+        if (args.p1p2InData) {
+            if (arr.length < 3)
+                throw new RuntimeException("--p1p2-in-data: input " + inputs.get(round - 1) +
+                                           " has no data byte after P1 P2");
+            p1 = arr[0];
+            p2 = arr[1];
+            arr = Arrays.copyOfRange(arr, 2, arr.length);
+        }
         // --le: a case 4 command (data and Le); a card rejects response data to a case 3 one
         if (args.le >= 0)
-            return new CommandAPDU(args.cla, args.ins, args.p1, args.p2, arr, args.le == 0 ? 256 : args.le);
-        return new CommandAPDU(args.cla, args.ins, args.p1, args.p2, arr);
+            return new CommandAPDU(args.cla, args.ins, p1, p2, arr, args.le == 0 ? 256 : args.le);
+        return new CommandAPDU(args.cla, args.ins, p1, p2, arr);
     }
 
     /**
