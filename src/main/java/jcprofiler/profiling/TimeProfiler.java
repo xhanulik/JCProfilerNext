@@ -62,6 +62,17 @@ public class TimeProfiler extends AbstractProfiler {
 
             // main profiling loop
             generateInputs(args.repeatCount);
+
+            // warm-up rounds (the inputs in their scheduled order), measured and discarded
+            for (int round = 1; round <= args.warmup; round++) {
+                final CommandAPDU triggerAPDU = getInputAPDU((round - 1) % args.repeatCount + 1);
+                log.info("Warm-up round: {}/{} APDU: {}", round, args.warmup, Util.bytesToHex(triggerAPDU.getBytes()));
+                profileSingleStep(triggerAPDU);
+            }
+            measurements.clear();
+            roundSWs.clear();
+            unreachedTraps.clear();
+
             for (int round = 1; round <= args.repeatCount; round++) {
                 final CommandAPDU triggerAPDU = getInputAPDU(round);
 

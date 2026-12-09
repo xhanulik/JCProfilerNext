@@ -160,6 +160,24 @@ public class Args {
                              "(later traps unreached) instead of failing (time profiling only)")
     public boolean acceptErrorSW = false;
 
+    @Parameter(names = {"--blocks"},
+               description = "Measure the --data-file lines in randomized complete blocks: every block sends " +
+                             "each line exactly once, in a fresh random order, so every line gets the same " +
+                             "number of rounds and slow drift is spread evenly over the lines (--repeat-count " +
+                             "must be a multiple of the number of lines; time profiling only). Without it " +
+                             "every round draws a line at random")
+    public boolean blocks = false;
+
+    @Parameter(names = {"--shuffle-seed"},
+               description = "Seed of the random input choice and order (default: a random seed, logged)")
+    public Long shuffleSeed;
+
+    @Parameter(names = {"--warmup"},
+               description = "Rounds sent before the measured ones and discarded, e.g. while the simulator's " +
+                             "JIT compiles the profiled code (time profiling only)",
+               validateWith = NonNegativeIntegerValidator.class)
+    public int warmup = 0;
+
     @Parameter(names = {"--input-division"},
                description = "Divide generated inputs into two categories based on given characteristic",
                converter = InputDivisionConverter.class)

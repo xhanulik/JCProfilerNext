@@ -274,7 +274,9 @@ public abstract class AbstractProfiler {
         if (measuredDuringInstallation)
             throw new RuntimeException("Already measured constructors do not support inputs!");
 
-        final Random rdn = new Random();
+        final long seed = args.shuffleSeed != null ? args.shuffleSeed : new Random().nextLong();
+        log.info("Input shuffle seed: {}", seed);
+        final Random rdn = new Random(seed);
         final List<String> undividedInputs = new ArrayList<>();
 
         // regex
@@ -301,6 +303,21 @@ public abstract class AbstractProfiler {
                     if (!JCProfilerUtil.isHexString(line))
                         throw new RuntimeException(String.format(
                                 "Input %s on line %d in file %s is not a valid hexstring!", line, i, args.dataFile));
+                }
+
+                if (args.blocks) {
+                    // randomized complete blocks: each block is one permutation of all lines
+                    if (size % lines.size() != 0)
+                        throw new RuntimeException(String.format(
+                                "--blocks: the number of rounds %d is not a multiple of the %d lines in %s",
+                                size, lines.size(), args.dataFile));
+                    for (int b = 0; b < size / lines.size(); b++) {
+                        final List<String> block = new ArrayList<>(lines);
+                        Collections.shuffle(block, rdn);
+                        inputs.addAll(block);
+                    }
+                    log.info("Inputs in {} randomized blocks of {} lines.", size / lines.size(), lines.size());
+                    return;
                 }
 
                 for (int i = 0; i < size * 100; i++)

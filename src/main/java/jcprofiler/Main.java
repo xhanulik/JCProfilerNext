@@ -135,6 +135,12 @@ public class Main {
             throw new UnsupportedOperationException(
                     "Option --reinstall-before-setup needs --setup-file and --simulator!");
 
+        // validate --blocks and --warmup
+        if ((args.blocks || args.warmup > 0) && args.mode != Mode.time)
+            throw new UnsupportedOperationException("Options --blocks and --warmup are supported in time mode only!");
+        if (args.blocks && (args.dataFile == null || args.inputDivision != InputDivision.none))
+            throw new UnsupportedOperationException("Option --blocks needs --data-file and no --input-division!");
+
         // validate --data-regex and --data-file
         if ((args.dataRegex == null) == (args.dataFile == null)) {
             if (args.dataRegex != null)
