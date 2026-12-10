@@ -256,6 +256,20 @@ public class JCProfilerUtil {
 
     // profiled executable detection
 
+
+    /**
+     * The signature of an executable with the simple names of its parameter types,
+     * e.g. {@code isLesser(BigNatInternal,short,short)}.
+     *
+     * @param  e          the executable
+     * @param  simpleName its simple name (the declaring type's for a constructor)
+     * @return            the signature with simple type names
+     */
+    private static String simpleTypeSignature(final CtExecutable<?> e, final String simpleName) {
+        return simpleName + "(" + e.getParameters().stream()
+                .map(p -> p.getType().getSimpleName())
+                .collect(Collectors.joining(",")) + ")";
+    }
     /**
      * Returns a {@link CtExecutable} instance according to the parameters.
      *
@@ -354,8 +368,11 @@ public class JCProfilerUtil {
                     ? parent.getSimpleName()
                     : e.getSimpleName();
 
-            boolean sameSignature = split[lastIdx].contains("(") ? simpleSignature.equals(split[lastIdx])
-                                                                 : simpleName.equals(split[lastIdx]);
+            // a signature also matches with simple type names: isLesser(BigNatInternal,short,short)
+            // for isLesser(pkg.Outer$BigNatInternal,short,short)
+            boolean sameSignature = split[lastIdx].contains("(")
+                    ? simpleSignature.equals(split[lastIdx]) || simpleTypeSignature(e, simpleName).equals(split[lastIdx])
+                    : simpleName.equals(split[lastIdx]);
             return sameSignature && (split.length == 1 || parent.getQualifiedName().equals(split[0]));
         }).list();
 
